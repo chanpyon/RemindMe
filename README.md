@@ -57,7 +57,7 @@ Add these to the end of the app's address to open a screen directly:
 
 ## Updating
 
-After changing `index.html`, bump `VERSION` in `sw.js` (for example `remindme-v10` → `remindme-v11`) so phones download the new copy. If the old version still shows, close the app fully and reopen it.
+After changing `index.html`, bump `VERSION` in `sw.js` (for example `remindme-v14` → `remindme-v15`) so phones download the new copy. If the old version still shows, close the app fully and reopen it.
 
 ## Data
 

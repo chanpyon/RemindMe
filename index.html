@@ -106,6 +106,25 @@ textarea::placeholder{color:var(--faint)}
 .pill.locked{background:transparent;padding:0 4px;font-weight:600}
 .pill svg{width:16px;height:16px;color:var(--accent-text)}
 .pill input[type=time]{position:absolute;inset:0;opacity:0;width:100%;height:100%;-webkit-appearance:none;appearance:none;border:0;font-size:16px}
+.rep-toggle{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;margin-top:14px;border-radius:21px;border:1.5px solid var(--line);color:var(--ink);font-size:16px;font-weight:600;transition:background .15s,border-color .15s}
+.rep-toggle svg{width:18px;height:18px;color:var(--accent-text)}
+.rep-toggle.on{background:var(--accent);border-color:var(--accent-text)}
+.rep-toggle.on svg{color:#fff}
+.rep{display:none;background:var(--card);border-radius:var(--r);padding:14px;margin-top:12px}
+.rep.on{display:block}
+.rep-line{display:flex;align-items:center;gap:14px}
+.rep-line .lbl{font-size:17px;font-weight:600}
+.stepper{display:flex;align-items:center;background:var(--card2);border-radius:21px;height:42px}
+.stepper button{width:46px;height:42px;font-size:24px;font-weight:500;color:var(--accent-text)}
+.stepper button:disabled{color:var(--faint)}
+.stepper b{min-width:30px;text-align:center;font-size:19px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--card2);border-radius:13px;padding:3px;margin-top:12px}
+.seg button{height:40px;border-radius:10px;font-size:15px;font-weight:600;color:var(--dim)}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:inset 0 0 0 1.5px var(--accent-text)}
+.rep-sum{margin-top:12px;color:var(--dim);font-size:14px;line-height:1.45}
+.rep-sum b{color:var(--ink);font-weight:600}
+.rico{display:inline-block;width:13px;height:13px;vertical-align:-1px;margin-right:4px;color:var(--accent-text)}
+.rico svg{width:13px;height:13px;display:block}
 .cal{background:var(--card);border-radius:var(--r);padding:12px;margin-top:14px;display:none}
 .cal.on{display:block}
 .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -202,6 +221,14 @@ textarea::placeholder{color:var(--faint)}
       <button class="iconbtn" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="cal-grid" id="calGrid"></div>
+  </div>
+  <button class="rep-toggle" id="repToggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/></svg>Recurring?</button>
+  <div class="rep" id="rep">
+    <div class="rep-line"><span class="lbl">Every</span>
+      <div class="stepper"><button id="repMinus" aria-label="Fewer">&minus;</button><b id="repN">1</b><button id="repPlus" aria-label="More">+</button></div>
+    </div>
+    <div class="seg" id="repUnit"><button data-unit="day">Days</button><button data-unit="week">Weeks</button><button data-unit="month">Months</button></div>
+    <div class="rep-sum" id="repSum"></div>
   </div>
   <button class="cal-add" id="edExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>Add to Calendar</button>
   <button class="del" id="edDelete">Delete Reminder</button>
@@ -352,7 +379,7 @@ function row(i, over, c){
     '<div class="row'+(over?" over":"")+'" data-id="'+i.id+'">'+
     '<button class="bubble-hit" data-done="'+i.id+'" aria-label="Complete: '+esc(i.text)+'"><span class="bubble">'+CHECK+'</span></button>'+
     '<span class="txt">'+esc(i.text)+'</span>'+
-    '<span class="time">'+t+'</span></div></div>';
+    '<span class="time">'+(i.repeat?REPICO:'')+t+'</span></div></div>';
 }
 
 /* ===== Complete ===== */
@@ -360,10 +387,67 @@ function complete(id){
   const it = items.find(i => i.id===id); if (!it) return;
   const el = document.querySelector('.row[data-id="'+id+'"]');
   const wrap = el && el.parentElement;
-  it.done = Date.now(); save();
+  it.done = Date.now();
+  if (it.repeat){ // recurring: the next one appears right away, counted from this one's due date
+    const next = {id: newId(), text: it.text, due: nextDue(it), created: Date.now(), done: null, repeat: {...it.repeat}};
+    items.push(next); it.spawned = next.id;
+  }
+  save();
   if (navigator.vibrate) navigator.vibrate(10);
   if (el){ el.classList.add("done"); setTimeout(() => wrap.classList.add("leaving"), 350); setTimeout(() => { renderList(); renderHome(); }, 700); }
 }
+
+/* ===== Recurring ===== */
+// repeat = {n: 1-99, unit: "day"|"week"|"month", day: day-of-month anchor, eom: true = last day of each month}
+const REPICO = '<span class="rico" aria-label="Repeats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/></svg></span>';
+const newId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const UNIT = {day:["day","days"], week:["week","weeks"], month:["month","months"]};
+function ordinal(n){ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function stepDate(y,m,d,r){
+  if (r.unit==="month"){
+    m += r.n; while (m > 12){ m -= 12; y++; }
+    return {y, m, d: r.eom ? lastDay(y,m) : Math.min(r.day || d, lastDay(y,m))};
+  }
+  const s = shift(y,m,d, r.unit==="day" ? r.n : 7*r.n); return {y:s.y, m:s.m, d:s.d};
+}
+function nextDue(i){
+  const p = parts(i.due), todayK = ctx().todayK;
+  let n = stepDate(p.y,p.m,p.d,i.repeat), guard = 0;
+  while (key(n) < todayK && guard++ < 2000) n = stepDate(n.y,n.m,n.d,i.repeat); // if it was overdue, skip ahead to today or later
+  return ct(n.y,n.m,n.d,p.h,p.min);
+}
+function edRepeat(){
+  if (!ed.repOn) return null;
+  const eom = ed.repUnit==="month" && (ed.d===lastDay(ed.y,ed.m)) && (ed.repEom || ed.d===31 || ed.m===2);
+  return {n: ed.repN, unit: ed.repUnit, day: ed.d, eom};
+}
+function repeatSummary(r, y,m,d,h,min){
+  const every = r.n===1 ? "every "+UNIT[r.unit][0] : "every "+r.n+" "+UNIT[r.unit][1];
+  let on = "";
+  if (r.unit==="week") on = " on "+WD[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+"s";
+  if (r.unit==="month") on = r.eom ? " on the last day" : " on the "+ordinal(d);
+  let txt = "Repeats <b>"+every+on+"</b> at "+fmtTime(h,min)+".";
+  if (r.unit==="month" && !r.eom && d > 28) txt += " Shorter months use their last day.";
+  const nx = parts(nextDue({due: ct(y,m,d,h,min), repeat: r}));
+  return txt + "<br>When you check it off, the next one is due <b>"+WD[nx.wd].slice(0,3)+" "+nx.m+"/"+nx.d+"</b>.";
+}
+function paintRepeat(){
+  if (!ed) return;
+  $("#repToggle").classList.toggle("on", ed.repOn);
+  $("#repToggle").setAttribute("aria-pressed", ed.repOn);
+  $("#rep").classList.toggle("on", ed.repOn);
+  $("#repN").textContent = ed.repN;
+  $("#repMinus").disabled = ed.repN <= 1; $("#repPlus").disabled = ed.repN >= 99;
+  document.querySelectorAll("#repUnit button").forEach(b => {
+    b.classList.toggle("on", b.dataset.unit===ed.repUnit);
+    b.textContent = UNIT[b.dataset.unit][ed.repN===1 ? 0 : 1].replace(/^./, c => c.toUpperCase());
+  });
+  if (ed.repOn) $("#repSum").innerHTML = repeatSummary(edRepeat(), ed.y, ed.m, ed.d, ed.h, ed.min);
+}
+$("#repToggle").onclick = () => { ed.repOn = !ed.repOn; paintRepeat(); };
+$("#repMinus").onclick = () => { if (ed.repN > 1){ ed.repN--; paintRepeat(); } };
+$("#repPlus").onclick  = () => { if (ed.repN < 99){ ed.repN++; paintRepeat(); } };
+$("#repUnit").onclick = e => { const b = e.target.closest("button[data-unit]"); if (b){ ed.repUnit = b.dataset.unit; paintRepeat(); } };
 
 /* ===== Editor ===== */
 let ed = null; // {id|null, preset, y,m,d, h,min}
@@ -371,6 +455,9 @@ function openEditor(preset, existing){
   const due = existing ? existing.due : presetDue(preset);
   const p = parts(due);
   ed = {id: existing?existing.id:null, preset: existing?"edit":preset, y:p.y, m:p.m, d:p.d, h:p.h, min:p.min, calY:p.y, calM:p.m};
+  const r = existing && existing.repeat;
+  ed.repOn = !!r; ed.repN = r ? r.n : 1; ed.repUnit = r ? r.unit : (preset==="month" ? "month" : "week");
+  ed.repEom = r ? !!r.eom : preset==="month";
   $("#edTitle").textContent = existing ? "Edit Reminder" : "New Reminder";
   $("#edText").value = existing ? existing.text : "";
   $("#edDelete").classList.toggle("on", !!existing);
@@ -391,6 +478,7 @@ function paintDue(){
   btn.querySelector("svg").style.display = dateEditable() ? "" : "none";
   $("#edTimeLbl").textContent = fmtTime(ed.h, ed.min);
   $("#edTime").value = String(ed.h).padStart(2,"0")+":"+String(ed.min).padStart(2,"0");
+  paintRepeat();
 }
 function paintCal(){
   const c = ctx(), y = ed.calY, m = ed.calM;
@@ -411,8 +499,9 @@ function closeEditor(){ $("#editor").classList.remove("on"); $("#edText").blur()
 function saveEditor(){
   const text = $("#edText").value.trim(); if (!text) return;
   const due = ct(ed.y, ed.m, ed.d, ed.h, ed.min);
-  if (ed.id){ const it = items.find(i => i.id===ed.id); if (it){ it.text = text; it.due = due; } }
-  else items.push({id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), text, due, created: Date.now(), done: null});
+  const repeat = edRepeat();
+  if (ed.id){ const it = items.find(i => i.id===ed.id); if (it){ it.text = text; it.due = due; it.repeat = repeat; } }
+  else items.push({id: newId(), text, due, created: Date.now(), done: null, repeat});
   save(); closeEditor();
   $("#options").classList.remove("on");
   renderHome(); renderList();
@@ -452,15 +541,29 @@ function fold(line){ // lines over 75 bytes must wrap
   }
   out.push(cur); return out.join("\r\n ");
 }
+const icsLocal = (ms) => { const p = parts(ms); return p.y+pad(p.m)+pad(p.d)+"T"+pad(p.h)+pad(p.min)+"00"; };
+function icsRule(r){
+  const freq = {day:"DAILY", week:"WEEKLY", month:"MONTHLY"}[r.unit];
+  let rule = "RRULE:FREQ="+freq+";INTERVAL="+r.n;
+  if (r.unit==="month") rule += ";BYMONTHDAY=" + (r.eom || r.day===31 ? -1 : r.day);
+  return rule;
+}
 function buildIcs(list){
   const stamp = icsUtc(Date.now());
-  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Chan//Remind Me Again//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Chan//Remind Me Again//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+    // Central time zone, so repeating events stay at the same clock time across daylight saving changes
+    "BEGIN:VTIMEZONE","TZID:America/Chicago",
+    "BEGIN:DAYLIGHT","TZOFFSETFROM:-0600","TZOFFSETTO:-0500","TZNAME:CDT","DTSTART:19700308T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU","END:DAYLIGHT",
+    "BEGIN:STANDARD","TZOFFSETFROM:-0500","TZOFFSETTO:-0600","TZNAME:CST","DTSTART:19701101T020000","RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU","END:STANDARD",
+    "END:VTIMEZONE"];
   for (const i of list){
     L.push("BEGIN:VEVENT",
       "UID:"+i.id+"@reminders.app",
       "DTSTAMP:"+stamp,
-      "DTSTART:"+icsUtc(i.due),
-      "DTEND:"+icsUtc(i.due + 15*60000),
+      "DTSTART;TZID=America/Chicago:"+icsLocal(i.due),
+      "DTEND;TZID=America/Chicago:"+icsLocal(i.due + 15*60000));
+    if (i.repeat) L.push(icsRule(i.repeat));
+    L.push(
       "SUMMARY:"+icsText(i.text),
       "DESCRIPTION:Reminder",
       "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsText(i.text),"TRIGGER:PT0M","END:VALARM",
@@ -494,7 +597,7 @@ $("#listExport").onclick = () => {
 };
 $("#edExport").onclick = () => {
   const text = $("#edText").value.trim(); if (!text || !ed) return;
-  exportIcs([{id: ed.id, text, due: ct(ed.y, ed.m, ed.d, ed.h, ed.min)}], text.slice(0,40).replace(/[^\w\s-]/g,"").trim() || "Reminder");
+  exportIcs([{id: ed.id, text, due: ct(ed.y, ed.m, ed.d, ed.h, ed.min), repeat: edRepeat()}], text.slice(0,40).replace(/[^\w\s-]/g,"").trim() || "Reminder");
 };
 
 /* ===== Completed folder ===== */
@@ -525,14 +628,16 @@ function renderDone(){
     html += '<div class="swipe" data-id="'+i.id+'"><div class="row donerow" data-id="'+i.id+'">'+
       '<button class="bubble-hit" data-restore="'+i.id+'" aria-label="Mark not done: '+esc(i.text)+'"><span class="bubble">'+CHECK.replace("#1A0E3A","#fff")+'</span></button>'+
       '<span class="txt">'+esc(i.text)+'</span>'+
-      '<span class="time">Done '+fmtTimeMs(i.done)+'<br>Due '+dp.m+'/'+dp.d+'</span></div></div>';
+      '<span class="time">Done '+fmtTimeMs(i.done)+'<br>'+(i.repeat?REPICO:'')+'Due '+dp.m+'/'+dp.d+'</span></div></div>';
   }
   $("#doneRows").innerHTML = html;
 }
 function restore(id){
   const it = items.find(i => i.id===id); if (!it) return;
   const el = document.querySelector('#doneRows .row[data-id="'+id+'"]');
-  it.done = null; save();
+  it.done = null;
+  if (it.spawned){ items = items.filter(x => !(x.id===it.spawned && !x.done)); delete it.spawned; } // undo the auto-created next one
+  save();
   if (navigator.vibrate) navigator.vibrate(10);
   if (el){ el.classList.add("restored"); setTimeout(() => el.parentElement.classList.add("leaving"), 300); setTimeout(renderDone, 650); }
   else renderDone();
