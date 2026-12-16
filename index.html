@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reminders">
+<meta name="theme-color" content="#0E1014">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Reminders</title>
+<style>
+:root{
+  --bg:#0E1014; --card:#181B22; --card2:#20242D; --line:#2A2F3A;
+  --ink:#F2F4F8; --dim:#9AA3B2; --faint:#5E6676;
+  --accent:#3B1E7D; --accent-ink:#fff; --accent-text:#B69CFF; --red:#FF6B6B; --green:#3DDC84;
+  --r:16px;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.view{display:none;min-height:100vh;padding:calc(var(--st) + 12px) 20px calc(var(--sb) + 24px)}
+.view.on{display:block}
+
+/* ---------- Home ---------- */
+#home h1{font-size:34px;font-weight:700;margin:24px 0 4px;letter-spacing:-.5px}
+.date-line{color:var(--dim);font-size:15px;margin-bottom:24px}
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.count{background:var(--card);border-radius:var(--r);padding:14px 16px;text-align:left}
+.count b{display:block;font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.count span{color:var(--dim);font-size:15px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:64px;border-radius:var(--r);font-size:20px;font-weight:600;margin-bottom:12px}
+.big.primary{background:var(--accent);color:var(--accent-ink)}
+.big.secondary{background:var(--card);}
+.big svg{width:22px;height:22px}
+.options{display:none;flex-direction:column;gap:8px;margin:-2px 0 14px}
+.options.on{display:flex}
+.opt{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:0 16px;height:52px;font-size:17px;font-weight:500}
+.opt span{color:var(--dim);font-size:15px;font-weight:400}
+
+/* ---------- List ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:8px}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px}
+.iconbtn svg{width:24px;height:24px}
+.iconbtn.add{background:var(--accent);color:#fff;width:40px;height:40px}
+.topbar h2{font-size:17px;font-weight:600;margin:0}
+.chips{display:flex;gap:8px;margin:4px 0 8px;position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--st)) 0 10px;margin-top:calc(-1 * var(--st))}
+.chip{flex:1;height:34px;border-radius:17px;border:1.5px solid var(--line);color:var(--dim);font-size:15px;font-weight:600}
+.chip.on{background:var(--accent);border-color:var(--accent-text);color:#fff}
+.dayhead{position:sticky;top:calc(var(--st) + 44px);z-index:4;background:var(--bg);padding:14px 0 6px;font-size:15px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between}
+.dayhead small{color:var(--faint);font-weight:500}
+.dayhead.over{color:var(--red)}
+.swipe{position:relative;overflow:hidden;border-bottom:1px solid var(--line);transition:opacity .35s}
+.swipe.leaving{opacity:0}
+.swipe-act{position:absolute;inset:0;background:var(--accent);display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-right:20px;color:#fff;font-size:15px;font-weight:600}
+.swipe-act svg{width:18px;height:18px}
+.row{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;background:var(--bg);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.row.snap{transition:transform .25s}
+.bubble{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--faint);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.bubble svg{width:16px;height:16px;opacity:0}
+.row.done .bubble{background:var(--accent-text);border-color:var(--accent-text)}
+.row.done .bubble svg{opacity:1}
+.row.done .txt{color:var(--faint);text-decoration:line-through}
+.bubble-hit{flex:none;width:44px;height:44px;margin:-8px -8px -8px -8px;display:flex;align-items:center;justify-content:center}
+.txt{flex:1;min-width:0;text-align:left;word-wrap:break-word;white-space:pre-wrap}
+.time{flex:none;color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
+.row.over .time{color:var(--red)}
+.empty{text-align:center;color:var(--dim);padding:72px 20px}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.later{margin-top:20px;width:100%;height:44px;border-radius:12px;background:var(--card);color:var(--dim);font-size:15px}
+
+/* ---------- Editor ---------- */
+#editor{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;padding:calc(var(--st) + 8px) 20px calc(var(--sb) + 16px)}
+#editor.on{display:flex}
+.ed-top{display:flex;justify-content:space-between;align-items:center;height:44px}
+.ed-top button{font-size:17px;padding:8px 0}
+.ed-top .save{color:var(--accent-text);font-weight:600}
+.ed-top .save:disabled{color:var(--faint)}
+.ed-top h3{margin:0;font-size:17px;font-weight:600}
+textarea{width:100%;min-height:120px;max-height:40vh;resize:none;background:var(--card);border:0;border-radius:var(--r);color:var(--ink);font:inherit;font-size:20px;padding:16px;margin-top:12px;outline:none}
+textarea::placeholder{color:var(--faint)}
+.due{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--dim);font-size:15px;flex-wrap:wrap}
+.due .lbl{margin-right:2px}
+.pill{position:relative;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:var(--card2);color:var(--ink);font-size:15px;font-weight:600}
+.pill.locked{background:transparent;padding:0 4px;font-weight:600}
+.pill svg{width:16px;height:16px;color:var(--accent-text)}
+.pill input[type=time]{position:absolute;inset:0;opacity:0;width:100%;height:100%;-webkit-appearance:none;appearance:none;border:0;font-size:16px}
+.cal{background:var(--card);border-radius:var(--r);padding:12px;margin-top:14px;display:none}
+.cal.on{display:block}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cal-head b{font-size:17px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-grid .wd{color:var(--faint);font-size:12px;font-weight:600;padding:4px 0}
+.cal-grid button{height:40px;border-radius:20px;font-size:16px;font-variant-numeric:tabular-nums}
+.cal-grid button.today{color:var(--accent-text);font-weight:700}
+.cal-grid button.sel{background:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent-text);color:#fff;font-weight:700}
+.cal-grid button:disabled{color:var(--line)}
+.del{margin-top:auto;height:48px;border-radius:14px;background:var(--card);color:var(--red);font-weight:600;display:none}
+.del.on{display:block}
+
+/* ---------- Toast ---------- */
+#toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + 16px);background:var(--card2);border-radius:14px;padding:0 8px 0 16px;height:52px;display:flex;align-items:center;justify-content:space-between;transform:translateY(140%);transition:transform .25s;z-index:30;box-shadow:0 8px 24px #0008}
+#toast.on{transform:none}
+#toast button{color:var(--accent-text);font-weight:600;padding:12px}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="view">
+  <h1>Reminders</h1>
+  <div class="date-line" id="homeDate"></div>
+  <div class="counts">
+    <button class="count" data-open="today"><b id="cToday">0</b><span id="lToday">Reminders Today</span></button>
+    <button class="count" data-open="week"><b id="cWeek">0</b><span id="lWeek">Reminders This Week</span></button>
+  </div>
+  <button class="big primary" id="btnAdd">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    Reminder
+  </button>
+  <div class="options" id="options">
+    <button class="opt" data-preset="today">Today <span></span></button>
+    <button class="opt" data-preset="tomorrow">Tomorrow <span></span></button>
+    <button class="opt" data-preset="week">This Week <span></span></button>
+    <button class="opt" data-preset="month">This Month <span></span></button>
+    <button class="opt" data-preset="custom">Custom <span></span></button>
+  </div>
+  <button class="big secondary" data-open="today">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg>
+    View Reminders
+  </button>
+</section>
+
+<!-- LIST -->
+<section id="list" class="view">
+  <div class="topbar">
+    <button class="iconbtn" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2>Reminders</h2>
+    <button class="iconbtn add" id="listAdd" aria-label="New reminder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="chips">
+    <button class="chip" data-filter="today">Today</button>
+    <button class="chip" data-filter="week">This Week</button>
+    <button class="chip" data-filter="month">This Month</button>
+  </div>
+  <div id="rows"></div>
+</section>
+
+<!-- EDITOR -->
+<section id="editor" aria-modal="true">
+  <div class="ed-top">
+    <button id="edCancel">Cancel</button>
+    <h3 id="edTitle">New Reminder</h3>
+    <button id="edSave" class="save" disabled>Save</button>
+  </div>
+  <textarea id="edText" placeholder="What do you need to do?" enterkeyhint="done" rows="3"></textarea>
+  <div class="due">
+    <span class="lbl">Due</span>
+    <button class="pill" id="edDate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span></span></button>
+    <label class="pill" id="edTimeWrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="edTimeLbl"></span><input type="time" id="edTime" aria-label="Due time"></label>
+  </div>
+  <div class="cal" id="cal">
+    <div class="cal-head">
+      <button class="iconbtn" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b id="calTitle"></b>
+      <button class="iconbtn" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+  <button class="del" id="edDelete">Delete Reminder</button>
+</section>
+
+<div id="toast"><span id="toastMsg">Completed</span><button id="toastUndo">Undo</button></div>
+
+<script>
+"use strict";
+/* ===== Time helpers: everything is Central Time (America/Chicago) ===== */
+const TZ = "America/Chicago";
+const WD = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const fmtParts = new Intl.DateTimeFormat("en-US",{timeZone:TZ,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",hourCycle:"h23"});
+function parts(ms){
+  const o = {}; for (const p of fmtParts.formatToParts(new Date(ms))) o[p.type] = p.value;
+  const y=+o.year, m=+o.month, d=+o.day;
+  return {y, m, d, h:+o.hour % 24, min:+o.minute, wd:new Date(Date.UTC(y,m-1,d)).getUTCDay()};
+}
+// Central wall-clock time -> epoch ms
+function ct(y,m,d,h,min){
+  const want = Date.UTC(y,m-1,d,h,min); let g = want;
+  for (let i=0;i<3;i++){ const p=parts(g); g += want - Date.UTC(p.y,p.m-1,p.d,p.h,p.min); }
+  return g;
+}
+function shift(y,m,d,n){ const t=new Date(Date.UTC(y,m-1,d+n)); return {y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate(), wd:t.getUTCDay()}; }
+const key = (o) => o.y*10000 + o.m*100 + o.d;
+const dayKey = (ms) => key(parts(ms));
+const lastDay = (y,m) => new Date(Date.UTC(y,m,0)).getUTCDate();
+function fmtTime(h,min){ const ap=h<12?"AM":"PM"; const hh=h%12||12; return hh+":"+String(min).padStart(2,"0")+" "+ap; }
+const fmtTimeMs = (ms) => { const p=parts(ms); return fmtTime(p.h,p.min); };
+
+function ctx(){ // calendar anchors for "now"
+  const now = Date.now(), t = parts(now);
+  const tom = shift(t.y,t.m,t.d,1);
+  // Week = Saturday 12:00 AM – Friday 11:59 PM. End of week = this Friday.
+  const weekEnd = shift(t.y,t.m,t.d, (5 - t.wd + 7) % 7);
+  const monthEnd = {y:t.y, m:t.m, d:lastDay(t.y,t.m)};
+  return {now, t, tom, weekEnd, monthEnd, todayK:key(t), tomK:key(tom), weekK:key(weekEnd), monthK:Math.max(key(monthEnd), key(weekEnd))};
+}
+function presetDue(p){
+  const c = ctx(), t = c.t;
+  if (p==="today" || p==="custom") return ct(t.y,t.m,t.d,20,0);
+  if (p==="tomorrow") return ct(c.tom.y,c.tom.m,c.tom.d,12,0);
+  if (p==="week") return ct(c.weekEnd.y,c.weekEnd.m,c.weekEnd.d,12,0); // this week's Friday, noon
+  if (p==="month") return ct(t.y,t.m,lastDay(t.y,t.m),12,0);
+}
+function dayLabel(k, c){
+  const y=Math.floor(k/10000), m=Math.floor(k/100)%100, d=k%100, md=m+"/"+d;
+  if (k===c.todayK) return "Today "+md;
+  if (k===c.tomK) return "Tomorrow "+md;
+  const wd = WD[new Date(Date.UTC(y,m-1,d)).getUTCDay()];
+  return wd+" "+md+(y!==c.t.y ? "/"+String(y).slice(2) : "");
+}
+
+/* ===== Storage ===== */
+const SKEY = "reminders.v1";
+let items = [];
+function load(){ try{ items = JSON.parse(localStorage.getItem(SKEY)) || []; }catch(e){ items = []; } }
+function save(){
+  const cutoff = Date.now() - 7*864e5;
+  items = items.filter(i => !i.done || i.done > cutoff);
+  try{ localStorage.setItem(SKEY, JSON.stringify(items)); }catch(e){}
+  try{ if (navigator.setAppBadge) { const n = countFor("today"); n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } }catch(e){}
+}
+const open = () => items.filter(i => !i.done);
+function inFilter(i, f, c){
+  const k = dayKey(i.due);
+  if (f==="today") return k <= c.todayK;
+  if (f==="week")  return k <= c.weekK;
+  if (f==="month") return k <= c.monthK;
+  return true;
+}
+function countFor(f){ const c=ctx(); return open().filter(i => inFilter(i,f,c)).length; }
+
+/* ===== Views ===== */
+const $ = (s) => document.querySelector(s);
+let filter = "today", showLater = false;
+function show(id){ document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id===id)); window.scrollTo(0,0); }
+
+function renderHome(){
+  const c = ctx(), t = c.t;
+  $("#homeDate").textContent = WD[t.wd]+", "+MON[t.m-1]+" "+t.d;
+  const nT = countFor("today"), nW = countFor("week");
+  $("#cToday").textContent = nT; $("#lToday").textContent = (nT===1?"Reminder":"Reminders")+" Today";
+  $("#cWeek").textContent = nW;  $("#lWeek").textContent = (nW===1?"Reminder":"Reminders")+" This Week";
+  const sub = {
+    today: WD[t.wd].slice(0,3)+" "+t.m+"/"+t.d+" · 8:00 PM",
+    tomorrow: WD[c.tom.wd].slice(0,3)+" "+c.tom.m+"/"+c.tom.d+" · 12:00 PM",
+    week: (()=>{ const p=parts(presetDue("week")); return WD[p.wd].slice(0,3)+" "+p.m+"/"+p.d+" · "+fmtTime(p.h,p.min); })(),
+    month: (()=>{ const p=parts(presetDue("month")); return WD[p.wd].slice(0,3)+" "+p.m+"/"+p.d+" · 12:00 PM"; })(),
+    custom: "Pick a date"
+  };
+  document.querySelectorAll(".opt").forEach(b => b.querySelector("span").textContent = sub[b.dataset.preset]);
+}
+
+const PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#1A0E3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const esc = (s) => s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+function renderList(){
+  const c = ctx();
+  document.querySelectorAll(".chip").forEach(b => b.classList.toggle("on", b.dataset.filter===filter));
+  const all = open().sort((a,b) => a.due-b.due || a.created-b.created);
+  const shown = all.filter(i => inFilter(i, filter, c));
+  const later = filter==="month" ? all.filter(i => !inFilter(i,"month",c)) : [];
+  let html = "";
+  if (!shown.length){
+    const word = {today:"today", week:"this week", month:"this month"}[filter];
+    html += '<div class="empty"><b>Nothing due '+word+'</b>Tap + to add a reminder.</div>';
+  }
+  html += group(shown, c);
+  if (later.length){
+    html += '<button class="later" id="laterBtn">'+(showLater?"Hide":"Show")+" "+later.length+" later "+(later.length===1?"reminder":"reminders")+"</button>";
+    if (showLater) html += group(later, c);
+  }
+  $("#rows").innerHTML = html;
+  const lb = $("#laterBtn"); if (lb) lb.onclick = () => { showLater = !showLater; renderList(); };
+}
+function group(list, c){
+  let html = "", cur = null;
+  const overdue = list.filter(i => dayKey(i.due) < c.todayK);
+  if (overdue.length){
+    html += '<div class="dayhead over">Overdue<small>'+overdue.length+'</small></div>';
+    overdue.forEach(i => html += row(i, true, c));
+  }
+  list.filter(i => dayKey(i.due) >= c.todayK).forEach(i => {
+    const k = dayKey(i.due);
+    if (k !== cur){
+      cur = k;
+      const n = list.filter(x => dayKey(x.due)===k).length;
+      html += '<div class="dayhead">'+dayLabel(k,c)+'<small>'+n+'</small></div>';
+    }
+    html += row(i, false, c);
+  });
+  return html;
+}
+function row(i, over, c){
+  const t = over ? dayLabel(dayKey(i.due),c).replace(/^\w+ /,"")+" · "+fmtTimeMs(i.due) : fmtTimeMs(i.due);
+  return '<div class="swipe" data-id="'+i.id+'">'+
+    '<div class="swipe-act">'+PENCIL+'Edit</div>'+
+    '<div class="row'+(over?" over":"")+'" data-id="'+i.id+'">'+
+    '<button class="bubble-hit" data-done="'+i.id+'" aria-label="Complete: '+esc(i.text)+'"><span class="bubble">'+CHECK+'</span></button>'+
+    '<span class="txt">'+esc(i.text)+'</span>'+
+    '<span class="time">'+t+'</span></div></div>';
+}
+
+/* ===== Complete / undo ===== */
+let toastTimer = null, lastDone = null;
+function complete(id){
+  const it = items.find(i => i.id===id); if (!it) return;
+  const el = document.querySelector('.row[data-id="'+id+'"]');
+  const wrap = el && el.parentElement;
+  it.done = Date.now(); save(); lastDone = id;
+  if (navigator.vibrate) navigator.vibrate(10);
+  if (el){ el.classList.add("done"); setTimeout(() => wrap.classList.add("leaving"), 350); setTimeout(() => { renderList(); renderHome(); }, 700); }
+  $("#toastMsg").textContent = "Completed"; $("#toast").classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").classList.remove("on"), 4000);
+}
+$("#toastUndo").onclick = () => {
+  const it = items.find(i => i.id===lastDone); if (it){ it.done = null; save(); renderList(); renderHome(); }
+  $("#toast").classList.remove("on");
+};
+
+/* ===== Editor ===== */
+let ed = null; // {id|null, preset, y,m,d, h,min}
+function openEditor(preset, existing){
+  const due = existing ? existing.due : presetDue(preset);
+  const p = parts(due);
+  ed = {id: existing?existing.id:null, preset: existing?"edit":preset, y:p.y, m:p.m, d:p.d, h:p.h, min:p.min, calY:p.y, calM:p.m};
+  $("#edTitle").textContent = existing ? "Edit Reminder" : "New Reminder";
+  $("#edText").value = existing ? existing.text : "";
+  $("#edDelete").classList.toggle("on", !!existing);
+  $("#edSave").disabled = !$("#edText").value.trim();
+  $("#cal").classList.remove("on");
+  $("#toast").classList.remove("on");
+  $("#editor").classList.add("on");
+  $("#edText").focus();               // must be in the tap handler for iOS keyboard
+  paintDue();
+  if (preset==="custom") { $("#cal").classList.add("on"); paintCal(); }
+}
+const dateEditable = () => ed.preset==="custom" || ed.preset==="edit";
+function paintDue(){
+  const c = ctx();
+  const btn = $("#edDate");
+  btn.querySelector("span").textContent = dayLabel(key(ed), c);
+  btn.classList.toggle("locked", !dateEditable());
+  btn.querySelector("svg").style.display = dateEditable() ? "" : "none";
+  $("#edTimeLbl").textContent = fmtTime(ed.h, ed.min);
+  $("#edTime").value = String(ed.h).padStart(2,"0")+":"+String(ed.min).padStart(2,"0");
+}
+function paintCal(){
+  const c = ctx(), y = ed.calY, m = ed.calM;
+  $("#calTitle").textContent = MON[m-1]+" "+y;
+  const first = new Date(Date.UTC(y,m-1,1)).getUTCDay(), n = lastDay(y,m);
+  let h = ["S","M","T","W","T","F","S"].map(d => '<div class="wd">'+d+'</div>').join("");
+  for (let i=0;i<first;i++) h += "<div></div>";
+  for (let d=1; d<=n; d++){
+    const k = y*10000+m*100+d;
+    const cls = (k===key(ed)?"sel ":"")+(k===c.todayK?"today":"");
+    h += '<button class="'+cls+'" data-day="'+d+'"'+(k<c.todayK?" disabled":"")+'>'+d+'</button>';
+  }
+  $("#calGrid").innerHTML = h;
+  const nowK = c.t.y*100+c.t.m;
+  $("#calPrev").style.visibility = (y*100+m) > nowK ? "visible" : "hidden";
+}
+function closeEditor(){ $("#editor").classList.remove("on"); $("#edText").blur(); ed = null; }
+function saveEditor(){
+  const text = $("#edText").value.trim(); if (!text) return;
+  const due = ct(ed.y, ed.m, ed.d, ed.h, ed.min);
+  if (ed.id){ const it = items.find(i => i.id===ed.id); if (it){ it.text = text; it.due = due; } }
+  else items.push({id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), text, due, created: Date.now(), done: null});
+  save(); closeEditor();
+  $("#options").classList.remove("on");
+  renderHome(); renderList();
+}
+$("#edText").addEventListener("input", () => $("#edSave").disabled = !$("#edText").value.trim());
+$("#edText").addEventListener("keydown", e => { if (e.key==="Enter" && !e.shiftKey){ e.preventDefault(); saveEditor(); } });
+$("#edSave").onclick = saveEditor;
+$("#edCancel").onclick = closeEditor;
+$("#edDelete").onclick = () => { if (confirm("Delete this reminder?")){ items = items.filter(i => i.id!==ed.id); save(); closeEditor(); renderHome(); renderList(); } };
+$("#edTime").addEventListener("input", e => { const [h,mi] = (e.target.value||"").split(":").map(Number); if (!isNaN(h)){ ed.h=h; ed.min=mi; paintDue(); } });
+$("#edTime").addEventListener("change", e => { const [h,mi] = (e.target.value||"").split(":").map(Number); if (!isNaN(h)){ ed.h=h; ed.min=mi; paintDue(); } });
+$("#edDate").onclick = () => {
+  if (!dateEditable()) return;
+  $("#edText").blur();
+  const cal = $("#cal"); cal.classList.toggle("on");
+  if (cal.classList.contains("on")){ ed.calY = ed.y; ed.calM = ed.m; paintCal(); }
+};
+$("#calPrev").onclick = () => { if (--ed.calM < 1){ ed.calM = 12; ed.calY--; } paintCal(); };
+$("#calNext").onclick = () => { if (++ed.calM > 12){ ed.calM = 1; ed.calY++; } paintCal(); };
+$("#calGrid").onclick = e => {
+  const b = e.target.closest("button[data-day]"); if (!b) return;
+  ed.y = ed.calY; ed.m = ed.calM; ed.d = +b.dataset.day; paintDue(); paintCal();
+};
+
+/* ===== Wiring ===== */
+function setUrl(u){ try{ history.replaceState(null, "", u); }catch(e){} } // previews/sandboxes block this; never let it stop a tap
+$("#btnAdd").onclick = () => $("#options").classList.toggle("on");
+document.querySelectorAll(".opt").forEach(b => b.onclick = () => openEditor(b.dataset.preset));
+document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => go(b.dataset.open));
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => { filter = b.dataset.filter; setUrl("#"+filter); renderList(); window.scrollTo(0,0); });
+$("#back").onclick = () => { setUrl(location.pathname); show("home"); renderHome(); };
+$("#listAdd").onclick = () => { show("home"); $("#options").classList.add("on"); };
+$("#rows").addEventListener("click", e => {
+  const d = e.target.closest("[data-done]"); if (d) return complete(d.dataset.done);
+});
+/* Swipe right-to-left on a reminder to edit it */
+const SWIPE_OPEN = 80;
+let sw = null;
+$("#rows").addEventListener("pointerdown", e => {
+  const r = e.target.closest(".row"); if (!r || e.target.closest(".bubble-hit")) return;
+  sw = {el: r, x: e.clientX, y: e.clientY, dx: 0, lock: null, pid: e.pointerId};
+  r.classList.remove("snap");
+});
+$("#rows").addEventListener("pointermove", e => {
+  if (!sw || e.pointerId !== sw.pid) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.lock && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) sw.lock = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+  if (sw.lock !== "x") return;
+  e.preventDefault();
+  sw.dx = Math.min(0, dx);
+  const pull = sw.dx < -SWIPE_OPEN ? -SWIPE_OPEN + (sw.dx + SWIPE_OPEN) * 0.35 : sw.dx; // resist past threshold
+  sw.el.style.transform = "translateX(" + pull + "px)";
+});
+function endSwipe(e){
+  if (!sw || (e && e.pointerId !== sw.pid)) return;
+  const {el, dx, lock} = sw; sw = null;
+  el.classList.add("snap"); el.style.transform = "";
+  if (lock === "x" && dx <= -SWIPE_OPEN){
+    const it = items.find(i => i.id === el.dataset.id);
+    if (it) openEditor(null, it);   // runs inside the touch's end, so iOS still shows the keyboard
+  }
+}
+$("#rows").addEventListener("pointerup", endSwipe);
+$("#rows").addEventListener("pointercancel", endSwipe);
+function go(f){ $("#options").classList.remove("on"); filter = f; showLater = false; setUrl("#"+f); renderList(); show("list"); }
+function route(){
+  const h = location.hash.slice(1);
+  if (["today","week","month"].includes(h)) go(h);
+  else if (h==="add"){ show("home"); renderHome(); $("#options").classList.add("on"); }
+  else { show("home"); renderHome(); }
+}
+function refresh(){ if (!ed){ renderHome(); if ($("#list").classList.contains("on")) renderList(); } }
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ load(); refresh(); } });
+setInterval(refresh, 60000);
+
+load(); save(); route();
+if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
