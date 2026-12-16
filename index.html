@@ -65,10 +65,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .iconbtn svg{width:24px;height:24px}
 .iconbtn.add{background:var(--accent);color:#fff;width:40px;height:40px}
 .topbar h2{font-size:17px;font-weight:600;margin:0}
-.chips{display:flex;gap:8px;margin:4px 0 8px;position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--st)) 0 10px;margin-top:calc(-1 * var(--st))}
+.chips{display:flex;gap:8px;margin:0 0 8px;position:sticky;top:var(--st);z-index:5;background:var(--bg);padding:6px 0 10px}
+/* solid strip behind the clock/battery so lists scroll under it cleanly in the Home Screen app */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--st);background:var(--bg);z-index:15}
 .chip{flex:1;height:34px;border-radius:17px;border:1.5px solid var(--line);color:var(--dim);font-size:15px;font-weight:600}
 .chip.on{background:var(--accent);border-color:var(--accent-text);color:#fff}
-.dayhead{position:sticky;top:calc(var(--st) + 44px);z-index:4;background:var(--bg);padding:14px 0 6px;font-size:15px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between}
+.dayhead{position:sticky;top:calc(var(--st) + 50px);z-index:4;background:var(--bg);padding:14px 0 6px;font-size:15px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between}
 .dayhead small{color:var(--faint);font-weight:500}
 .dayhead.over{color:var(--red)}
 .swipe{position:relative;overflow:hidden;border-bottom:1px solid var(--line);transition:opacity .35s}
