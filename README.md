@@ -18,11 +18,13 @@ View Reminders has three filters: Today, This Week and This Month. Each filter i
 
 Tap a reminder's bubble to mark it done. Swipe a reminder right to left to change its text, date or time, or to delete it.
 
-Done reminders move to the Completed page, which you open with the green check button next to the + in View Reminders. They're grouped by the day you finished them and stay for 30 days. Tap a green check to move a reminder back to your list, or tap Clear All to delete them all for good.
+To make a reminder repeat, tap **Recurring?** in the editor. Pick how often with the − and + buttons and the Days / Weeks / Months switch. A line under it spells out the schedule, such as "Repeats every 2 weeks on Wednesdays at 8:00 PM." When you check off a recurring reminder, the next one shows up right away, counted from the due date. If you're behind, it skips ahead to today or later. Monthly reminders keep their day of the month, and shorter months use their last day. Reminders made with the This Month preset repeat on the last day of each month. Recurring reminders show a ↻ next to their time.
+
+Done reminders move to the Completed page, which you open with the green check button next to the + in View Reminders. They're grouped by the day you finished them and stay for 30 days. Tap a green check to move a reminder back to your list, or tap Clear All to delete them all for good. Moving a recurring reminder back also removes the next one it created.
 
 The home screen shows how many reminders are due today and this week. Tap either count to open that filter.
 
-The share button in View Reminders exports the current filter as an `.ics` calendar file. "Add to Calendar" in the edit screen exports a single reminder. Apple Calendar, Google Calendar and Outlook can all import the file. Each reminder becomes a 15-minute event at its due time with an alert. It's a one-time copy, so later changes in the app don't update the calendar.
+The share button in View Reminders exports the current filter as an `.ics` calendar file. "Add to Calendar" in the edit screen exports a single reminder. Apple Calendar, Google Calendar and Outlook can all import the file. Each reminder becomes a 15-minute event at its due time with an alert, and recurring reminders come over as repeating events. It's a one-time copy, so later changes in the app don't update the calendar.
 
 The app uses a dark theme with a purple accent.
 
