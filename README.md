@@ -1,6 +1,6 @@
 # Reminders
 
-A simple, offline reminders web app for iPhone. Plain HTML, CSS and JavaScript: no accounts, no backend, no build step. Hosted on GitHub Pages and installed to the Home Screen.
+A simple, offline reminders web app for iPhone. Plain HTML, CSS and JavaScript: no accounts, no backend, no build step. Hosted on GitHub Pages and designed to be used on iPhone Home Screens.
 
 ## Features
 
@@ -32,23 +32,12 @@ A simple, offline reminders web app for iPhone. Plain HTML, CSS and JavaScript: 
 | `sw.js` | Service worker for offline use |
 | `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | App icons |
 
-## Install
-
-1. Upload all files to a GitHub repo.
-2. In the repo, go to **Settings → Pages**, set the source to the `main` branch (root), and save.
-3. Open the Pages link in **Safari** on your iPhone.
-4. Tap **Share → Add to Home Screen**.
-
 ## Shortcut links
 
 Add these to the end of the app's address to open a screen directly:
 
 - `#today`, `#week`, `#month` – open View Reminders on that filter
 - `#add` – open the + Reminder options
-
-## Updating
-
-After changing `index.html`, bump `VERSION` in `sw.js` (for example `reminders-v3` → `reminders-v4`) so phones download the new copy. If the old version still shows, close the app fully and reopen it.
 
 ## Data
 
