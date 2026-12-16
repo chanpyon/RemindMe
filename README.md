@@ -1,27 +1,32 @@
-# Reminders
+# Remind Me Again?
 
-A simple, offline reminders web app for iPhone. Plain HTML, CSS and JavaScript: no accounts, no backend, no build step. Hosted on GitHub Pages and installed to the Home Screen.
+A simple reminders web app for iPhone that works offline. It's plain HTML, CSS and JavaScript with no accounts, backend or build step. It's hosted on GitHub Pages and installed to the Home Screen.
 
 ## Features
 
-- **Quick add** with due-date presets (all times Central):
-  - **Today** – today at 8:00 PM
-  - **Tomorrow** – tomorrow at 12:00 PM
-  - **This Week** – this week's Friday at 12:00 PM
-  - **This Month** – last day of the month at 12:00 PM
-  - **Custom** – pick any date from a calendar (defaults to today at 8:00 PM)
-- Tap the time under any reminder to change it.
-- **View Reminders** with Today / This Week / This Month filters
-  - Today's reminders also show in This Week and This Month; This Week shows in This Month.
-  - Grouped by day: "Today 12/15", "Tomorrow 12/16", "Thursday 12/17", …
-  - Unfinished past reminders show under **Overdue**.
-  - Reminders past this month sit behind a "Show later reminders" button.
-- **Complete:** tap the bubble. An Undo bar shows for a few seconds.
-- **Edit:** swipe a reminder right to left to change its text, date or time, or delete it.
-- Home screen shows today's and this week's counts; tap either to open that filter.
-- Works offline. Dark theme with purple accent.
+Add a reminder with one of five due-date presets. All times are Central.
 
-**Week:** Saturday 12:00 AM to Friday 11:59 PM.
+- **Today:** today at 8:00 PM
+- **Tomorrow:** tomorrow at 12:00 PM
+- **This Week:** Friday of this week at 12:00 PM
+- **This Month:** the last day of the month at 12:00 PM
+- **Custom:** any date from a calendar, starting at today at 8:00 PM
+
+You can tap the time under any reminder to change it.
+
+View Reminders has three filters: Today, This Week and This Month. Each filter includes the shorter ones, so today's reminders also show in This Week and This Month. Reminders are grouped by day under headers like "Today 12/15", "Tomorrow 12/16" and "Thursday 12/17". Anything past due and not done shows under Overdue. Reminders due after this month sit behind a "Show later reminders" button.
+
+Tap a reminder's bubble to mark it done. Swipe a reminder right to left to change its text, date or time, or to delete it.
+
+Done reminders move to the Completed page, which you open with the green check button next to the + in View Reminders. They're grouped by the day you finished them and stay for 30 days. Tap a green check to move a reminder back to your list, or tap Clear All to delete them all for good.
+
+The home screen shows how many reminders are due today and this week. Tap either count to open that filter.
+
+The share button in View Reminders exports the current filter as an `.ics` calendar file. "Add to Calendar" in the edit screen exports a single reminder. Apple Calendar, Google Calendar and Outlook can all import the file. Each reminder becomes a 15-minute event at its due time with an alert. It's a one-time copy, so later changes in the app don't update the calendar.
+
+The app uses a dark theme with a purple accent.
+
+A week runs from Saturday 12:00 AM to Friday 11:59 PM.
 
 ## Files
 
@@ -31,25 +36,27 @@ A simple, offline reminders web app for iPhone. Plain HTML, CSS and JavaScript: 
 | `manifest.webmanifest` | App name, icons and colors for Add to Home Screen |
 | `sw.js` | Service worker for offline use |
 | `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | App icons |
+| `README.md` | This file |
 
 ## Install
 
 1. Upload all files to a GitHub repo.
 2. In the repo, go to **Settings → Pages**, set the source to the `main` branch (root), and save.
 3. Open the Pages link in **Safari** on your iPhone.
-4. Tap **Share → Add to Home Screen**.
+4. Tap **Share → Add to Home Screen**. The icon's label is "Remind Me", since longer names get cut off under the icon.
 
 ## Shortcut links
 
 Add these to the end of the app's address to open a screen directly:
 
-- `#today`, `#week`, `#month` – open View Reminders on that filter
-- `#add` – open the + Reminder options
+- `#today`, `#week`, `#month`: View Reminders on that filter
+- `#done`: the Completed page
+- `#add`: the + Reminder options
 
 ## Updating
 
-After changing `index.html`, bump `VERSION` in `sw.js` (for example `reminders-v3` → `reminders-v4`) so phones download the new copy. If the old version still shows, close the app fully and reopen it.
+After changing `index.html`, bump `VERSION` in `sw.js` (for example `remindme-v10` → `remindme-v11`) so phones download the new copy. If the old version still shows, close the app fully and reopen it.
 
 ## Data
 
-Reminders are saved in the browser's local storage on that device only. They don't sync between devices, and deleting the Home Screen app or clearing Safari website data erases them. Completed reminders are cleared after 7 days.
+Reminders are saved in the browser's local storage on that device only. They don't sync between devices, and deleting the Home Screen app or clearing Safari website data erases them.

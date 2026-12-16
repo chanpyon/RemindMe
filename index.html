@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Reminders">
+<meta name="apple-mobile-web-app-title" content="Remind Me">
 <meta name="theme-color" content="#0E1014">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Reminders</title>
+<title>Remind Me Again?</title>
 <style>
 :root{
   --bg:#0E1014; --card:#181B22; --card2:#20242D; --line:#2A2F3A;
@@ -29,20 +29,38 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* ---------- Home ---------- */
 #home h1{font-size:34px;font-weight:700;margin:24px 0 4px;letter-spacing:-.5px}
 .date-line{color:var(--dim);font-size:15px;margin-bottom:24px}
-.counts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
-.count{background:var(--card);border-radius:var(--r);padding:14px 16px;text-align:left}
-.count b{display:block;font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.count span{color:var(--dim);font-size:15px}
+.counts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:28px}
+.count{display:flex;align-items:center;gap:8px;height:84px;background:var(--card);border-radius:var(--r);padding:0 14px 0 16px;text-align:left}
+.count b{flex:none;font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.count span{flex:1;min-width:0;color:var(--dim);font-size:15px;line-height:1.25}
+.count span i{display:block;font-style:normal}
+@media (max-width:359px){.count{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;height:96px;padding:0 12px}.count b{font-size:30px;min-width:0;text-align:left}.count span{flex:none;text-align:left}.count span i{display:inline}.count span i+i::before{content:" "}}
 .big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:64px;border-radius:var(--r);font-size:20px;font-weight:600;margin-bottom:12px}
 .big.primary{background:var(--accent);color:var(--accent-ink)}
 .big.secondary{background:var(--card);}
 .big svg{width:22px;height:22px}
-.options{display:none;flex-direction:column;gap:8px;margin:-2px 0 14px}
+.options{display:none;flex-direction:column;gap:10px;margin:0 0 16px}
 .options.on{display:flex}
-.opt{display:flex;justify-content:center;align-items:center;background:var(--card);border-radius:14px;padding:0 16px;height:52px;font-size:17px;font-weight:500}
+.opt{display:flex;justify-content:center;align-items:center;background:#1C1730;border:1px solid #4A2E96;border-radius:14px;padding:0 16px;height:64px;font-size:18px;font-weight:700;color:#FFFFFF}
+.opt:active{background:#271E45}
 
 /* ---------- List ---------- */
-.topbar{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:8px}
+.topbar{position:relative;display:flex;align-items:center;gap:6px;height:56px;margin:2px 0 10px}
+.topbar > .iconbtn:first-child{width:32px;justify-content:flex-start}
+.pagetitle{flex:1;min-width:0;margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn.donebtn{background:#1E8E4E;color:#fff;width:40px;height:40px}
+.iconbtn.donebtn svg{width:22px;height:22px}
+.clear{color:var(--red);font-size:15px;font-weight:600;padding:10px 4px}
+.clear:disabled{opacity:.3}
+.row.restored .bubble{background:transparent;border-color:var(--faint)}
+.row.restored .bubble svg{opacity:0}
+.donerow .bubble{background:#1E8E4E;border-color:#1E8E4E}
+.donerow .bubble svg{opacity:1}
+.donerow .txt{color:var(--dim)}
+.donerow .time{font-size:13px;text-align:right;line-height:1.3}
+.tb-right{display:flex;align-items:center;gap:6px}
+.tb-right > .iconbtn:first-child{width:40px}
+.iconbtn:disabled{opacity:.3}
 .iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px}
 .iconbtn svg{width:24px;height:24px}
 .iconbtn.add{background:var(--accent);color:#fff;width:40px;height:40px}
@@ -98,6 +116,10 @@ textarea::placeholder{color:var(--faint)}
 .cal-grid button.today{color:var(--accent-text);font-weight:700}
 .cal-grid button.sel{background:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent-text);color:#fff;font-weight:700}
 .cal-grid button:disabled{color:var(--line)}
+.cal-add{margin-top:auto;height:48px;border-radius:14px;background:var(--card);color:var(--accent-text);font-weight:600;display:none;align-items:center;justify-content:center;gap:8px}
+.cal-add.on{display:flex}
+.cal-add svg{width:18px;height:18px}
+.cal-add.on + .del{margin-top:10px}
 .del{margin-top:auto;height:48px;border-radius:14px;background:var(--card);color:var(--red);font-weight:600;display:none}
 .del.on{display:block}
 
@@ -108,7 +130,7 @@ textarea::placeholder{color:var(--faint)}
 
 <!-- HOME -->
 <section id="home" class="view">
-  <h1>Reminders</h1>
+  <h1>Remind Me Again?</h1>
   <div class="date-line" id="homeDate"></div>
   <div class="counts">
     <button class="count" data-open="today"><b id="cToday">0</b><span id="lToday">Reminders Today</span></button>
@@ -135,8 +157,12 @@ textarea::placeholder{color:var(--faint)}
 <section id="list" class="view">
   <div class="topbar">
     <button class="iconbtn" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h2>Reminders</h2>
+    <h2 class="pagetitle"><span>Remind Me Again?</span></h2>
+    <div class="tb-right">
+    <button class="iconbtn" id="listExport" aria-label="Export to calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg></button>
+    <button class="iconbtn donebtn" id="openDone" aria-label="Completed reminders"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button class="iconbtn add" id="listAdd" aria-label="New reminder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
   </div>
   <div class="chips">
     <button class="chip" data-filter="today">Today</button>
@@ -144,6 +170,16 @@ textarea::placeholder{color:var(--faint)}
     <button class="chip" data-filter="month">This Month</button>
   </div>
   <div id="rows"></div>
+</section>
+
+<!-- COMPLETED -->
+<section id="done" class="view">
+  <div class="topbar">
+    <button class="iconbtn" id="doneBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 class="pagetitle"><span>Completed</span></h2>
+    <button class="clear" id="doneClear">Clear All</button>
+  </div>
+  <div id="doneRows"></div>
 </section>
 
 <!-- EDITOR -->
@@ -167,6 +203,7 @@ textarea::placeholder{color:var(--faint)}
     </div>
     <div class="cal-grid" id="calGrid"></div>
   </div>
+  <button class="cal-add" id="edExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>Add to Calendar</button>
   <button class="del" id="edDelete">Delete Reminder</button>
 </section>
 
@@ -224,7 +261,7 @@ const SKEY = "reminders.v1";
 let items = [];
 function load(){ try{ items = JSON.parse(localStorage.getItem(SKEY)) || []; }catch(e){ items = []; } }
 function save(){
-  const cutoff = Date.now() - 7*864e5;
+  const cutoff = Date.now() - 30*864e5; // completed reminders are kept 30 days
   items = items.filter(i => !i.done || i.done > cutoff);
   try{ localStorage.setItem(SKEY, JSON.stringify(items)); }catch(e){}
   try{ if (navigator.setAppBadge) { const n = countFor("today"); n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } }catch(e){}
@@ -242,14 +279,29 @@ function countFor(f){ const c=ctx(); return open().filter(i => inFilter(i,f,c)).
 /* ===== Views ===== */
 const $ = (s) => document.querySelector(s);
 let filter = "today", showLater = false;
-function show(id){ document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id===id)); window.scrollTo(0,0); }
+function show(id){ document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id===id)); window.scrollTo(0,0); fitTitle(); }
+// Grow "Remind Me Again?" to fill the room up to the buttons (max 26px); Completed uses the same size so both pages match.
+function fitTitle(){
+  const h = document.querySelector("#list .pagetitle"), span = h && h.firstElementChild;
+  const listOn = $("#list").classList.contains("on");
+  if (!span || !listOn && !$("#done").classList.contains("on")) return;
+  if (!listOn && fitTitle.size){ document.querySelectorAll(".pagetitle").forEach(t => t.style.fontSize = fitTitle.size + "px"); return; }
+  if (!listOn) return;
+  h.style.fontSize = "20px";
+  const room = h.clientWidth - 6, w = span.getBoundingClientRect().width;
+  if (!room || !w) return;
+  fitTitle.size = Math.max(13, Math.min(26, Math.floor(20 * room / w * 10) / 10));
+  document.querySelectorAll(".pagetitle").forEach(t => t.style.fontSize = fitTitle.size + "px");
+}
+window.addEventListener("resize", fitTitle);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
 
 function renderHome(){
   const c = ctx(), t = c.t;
   $("#homeDate").textContent = WD[t.wd]+", "+MON[t.m-1]+" "+t.d;
   const nT = countFor("today"), nW = countFor("week");
-  $("#cToday").textContent = nT; $("#lToday").textContent = (nT===1?"Reminder":"Reminders")+" Today";
-  $("#cWeek").textContent = nW;  $("#lWeek").textContent = (nW===1?"Reminder":"Reminders")+" This Week";
+  $("#cToday").textContent = nT; $("#lToday").innerHTML = "<i>"+(nT===1?"Reminder":"Reminders")+"</i><i>Today</i>";
+  $("#cWeek").textContent = nW;  $("#lWeek").innerHTML = "<i>"+(nW===1?"Reminder":"Reminders")+"</i><i>This Week</i>";
 }
 
 const PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
@@ -272,6 +324,7 @@ function renderList(){
     if (showLater) html += group(later, c);
   }
   $("#rows").innerHTML = html;
+  $("#listExport").disabled = !shown.length && !(showLater && later.length);
   const lb = $("#laterBtn"); if (lb) lb.onclick = () => { showLater = !showLater; renderList(); };
 }
 function group(list, c){
@@ -321,6 +374,7 @@ function openEditor(preset, existing){
   $("#edTitle").textContent = existing ? "Edit Reminder" : "New Reminder";
   $("#edText").value = existing ? existing.text : "";
   $("#edDelete").classList.toggle("on", !!existing);
+  $("#edExport").classList.toggle("on", !!existing);
   $("#edSave").disabled = !$("#edText").value.trim();
   $("#cal").classList.remove("on");
   $("#editor").classList.add("on");
@@ -383,6 +437,116 @@ $("#calGrid").onclick = e => {
   ed.y = ed.calY; ed.m = ed.calM; ed.d = +b.dataset.day; paintDue(); paintCal();
 };
 
+/* ===== Export to calendar (.ics) ===== */
+// Each reminder becomes a 15-minute event at its due time with an alert at that time.
+// UID stays the same per reminder, so Apple Calendar / Outlook update instead of duplicating.
+const pad = (n) => String(n).padStart(2,"0");
+const icsUtc = (ms) => { const d = new Date(ms); return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+"T"+pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+"Z"; };
+const icsText = (s) => s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+function fold(line){ // lines over 75 bytes must wrap
+  const out = []; let cur = "", bytes = 0;
+  for (const ch of line){
+    const b = new TextEncoder().encode(ch).length;
+    if (bytes + b > (out.length ? 74 : 75)){ out.push(cur); cur = ""; bytes = 0; }
+    cur += ch; bytes += b;
+  }
+  out.push(cur); return out.join("\r\n ");
+}
+function buildIcs(list){
+  const stamp = icsUtc(Date.now());
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Chan//Remind Me Again//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  for (const i of list){
+    L.push("BEGIN:VEVENT",
+      "UID:"+i.id+"@reminders.app",
+      "DTSTAMP:"+stamp,
+      "DTSTART:"+icsUtc(i.due),
+      "DTEND:"+icsUtc(i.due + 15*60000),
+      "SUMMARY:"+icsText(i.text),
+      "DESCRIPTION:Reminder",
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsText(i.text),"TRIGGER:PT0M","END:VALARM",
+      "END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  return L.map(fold).join("\r\n") + "\r\n";
+}
+async function exportIcs(list, name){
+  if (!list.length) return;
+  const file = new File([buildIcs(list)], name + ".ics", {type: "text/calendar"});
+  try{
+    if (navigator.canShare && navigator.canShare({files: [file]})){
+      await navigator.share({files: [file], title: name});
+      return;
+    }
+  }catch(e){ if (e && e.name === "AbortError") return; } // user closed the share sheet
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a"); a.href = url; a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+function listForExport(){
+  const c = ctx();
+  const all = open().sort((a,b) => a.due-b.due);
+  return all.filter(i => inFilter(i, filter, c) || (filter==="month" && showLater));
+}
+$("#listExport").onclick = () => {
+  const c = ctx(), names = {today:"Today", week:"This Week", month:"This Month"};
+  exportIcs(listForExport(), "Remind Me Again - " + names[filter] + " " + c.t.m + "-" + c.t.d);
+};
+$("#edExport").onclick = () => {
+  const text = $("#edText").value.trim(); if (!text || !ed) return;
+  exportIcs([{id: ed.id, text, due: ct(ed.y, ed.m, ed.d, ed.h, ed.min)}], text.slice(0,40).replace(/[^\w\s-]/g,"").trim() || "Reminder");
+};
+
+/* ===== Completed folder ===== */
+function doneDayLabel(k, c){
+  const y=Math.floor(k/10000), m=Math.floor(k/100)%100, d=k%100, md=m+"/"+d;
+  if (k===c.todayK) return "Today "+md;
+  const yest = shift(c.t.y,c.t.m,c.t.d,-1);
+  if (k===key(yest)) return "Yesterday "+md;
+  return WD[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+" "+md;
+}
+function renderDone(){
+  const c = ctx();
+  const list = items.filter(i => i.done).sort((a,b) => b.done - a.done);
+  $("#doneClear").disabled = !list.length;
+  if (!list.length){
+    $("#doneRows").innerHTML = '<div class="empty"><b>No completed reminders</b>Checked-off reminders stay here for 30 days.</div>';
+    return;
+  }
+  let html = "", cur = null;
+  for (const i of list){
+    const k = dayKey(i.done);
+    if (k !== cur){
+      cur = k;
+      const n = list.filter(x => dayKey(x.done)===k).length;
+      html += '<div class="dayhead">'+doneDayLabel(k,c)+'<small>'+n+'</small></div>';
+    }
+    const dp = parts(i.due);
+    html += '<div class="swipe" data-id="'+i.id+'"><div class="row donerow" data-id="'+i.id+'">'+
+      '<button class="bubble-hit" data-restore="'+i.id+'" aria-label="Mark not done: '+esc(i.text)+'"><span class="bubble">'+CHECK.replace("#1A0E3A","#fff")+'</span></button>'+
+      '<span class="txt">'+esc(i.text)+'</span>'+
+      '<span class="time">Done '+fmtTimeMs(i.done)+'<br>Due '+dp.m+'/'+dp.d+'</span></div></div>';
+  }
+  $("#doneRows").innerHTML = html;
+}
+function restore(id){
+  const it = items.find(i => i.id===id); if (!it) return;
+  const el = document.querySelector('#doneRows .row[data-id="'+id+'"]');
+  it.done = null; save();
+  if (navigator.vibrate) navigator.vibrate(10);
+  if (el){ el.classList.add("restored"); setTimeout(() => el.parentElement.classList.add("leaving"), 300); setTimeout(renderDone, 650); }
+  else renderDone();
+}
+$("#doneRows").addEventListener("click", e => { const r = e.target.closest("[data-restore]"); if (r) restore(r.dataset.restore); });
+$("#openDone").onclick = () => { setUrl("#done"); renderDone(); show("done"); };
+$("#doneBack").onclick = () => go(filter);
+$("#doneClear").onclick = () => {
+  const n = items.filter(i => i.done).length; if (!n) return;
+  if (confirm("Permanently delete " + n + " completed " + (n===1?"reminder":"reminders") + "? This can't be undone.")){
+    items = items.filter(i => !i.done); save(); renderDone();
+  }
+};
+
 /* ===== Wiring ===== */
 function setUrl(u){ try{ history.replaceState(null, "", u); }catch(e){} } // previews/sandboxes block this; never let it stop a tap
 $("#btnAdd").onclick = () => $("#options").classList.toggle("on");
@@ -427,10 +591,11 @@ function go(f){ $("#options").classList.remove("on"); filter = f; showLater = fa
 function route(){
   const h = location.hash.slice(1);
   if (["today","week","month"].includes(h)) go(h);
+  else if (h==="done"){ renderDone(); show("done"); }
   else if (h==="add"){ show("home"); renderHome(); $("#options").classList.add("on"); }
   else { show("home"); renderHome(); }
 }
-function refresh(){ if (!ed){ renderHome(); if ($("#list").classList.contains("on")) renderList(); } }
+function refresh(){ if (!ed){ renderHome(); if ($("#list").classList.contains("on")) renderList(); if ($("#done").classList.contains("on")) renderDone(); } }
 document.addEventListener("visibilitychange", () => { if (!document.hidden){ load(); refresh(); } });
 setInterval(refresh, 60000);
 
